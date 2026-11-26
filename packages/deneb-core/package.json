@@ -1,7 +1,7 @@
 {
   "name": "@deneb-ui/core",
-  "version": "2.0.131",
-  "description": "Headless style engine for real-time Fivora visual editing \u2014 CSS variables, DOM patcher, and preview protocol.",
+  "version": "2.0.132",
+  "description": "Headless style engine for real-time Fivora visual editing — CSS variables, DOM patcher, and preview protocol.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {

@@ -1,8 +1,8 @@
 {
   "name": "deneb-ui-framework-monorepo",
-  "version": "2.0.131",
+  "version": "2.0.132",
   "private": true,
-  "description": "DENEB UI Framework Monorepo \u2014 Created by Chamika Gayashan & Induranga Kawishwara",
+  "description": "DENEB UI Framework Monorepo — Created by Chamika Gayashan & Induranga Kawishwara",
   "workspaces": [
     "packages/*",
     "cli/*",
