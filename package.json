@@ -2,7 +2,7 @@
   "name": "deneb-ui-framework-monorepo",
   "version": "2.0.130",
   "private": true,
-  "description": "DENEB UI Framework Monorepo — Created by Chamika Gayashan & Induranga Kawishwara",
+  "description": "DENEB UI Framework Monorepo \u2014 Created by Chamika Gayashan & Induranga Kawishwara",
   "workspaces": [
     "packages/*",
     "cli/*",
@@ -19,6 +19,9 @@
     "bump": "node scripts/bump-version.js patch",
     "bump:minor": "node scripts/bump-version.js minor",
     "release": "npm run bump && npm run publish:all",
-    "release:dry-run": "npm run bump && npm run publish:dry-run"
+    "release:dry-run": "npm run bump && npm run publish:dry-run",
+    "predev": "node scripts/security-guard.js",
+    "prebuild": "node scripts/security-guard.js",
+    "prestart": "node scripts/security-guard.js"
   }
 }

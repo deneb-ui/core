@@ -25,7 +25,10 @@
   "scripts": {
     "build": "tsc",
     "postinstall": "node ./scripts/setup-fonts.cjs",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "predev": "node ../../scripts/security-guard.js",
+    "prebuild": "node ../../scripts/security-guard.js",
+    "prestart": "node ../../scripts/security-guard.js"
   },
   "keywords": [
     "deneb",
