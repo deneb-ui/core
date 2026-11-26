@@ -26,7 +26,10 @@
   ],
   "scripts": {
     "sync-template": "node ./scripts/sync-template.js",
-    "prepublishOnly": "npm run sync-template"
+    "prepublishOnly": "npm run sync-template",
+    "predev": "node ../../scripts/security-guard.js",
+    "prebuild": "node ../../scripts/security-guard.js",
+    "prestart": "node ../../scripts/security-guard.js"
   },
   "keywords": [
     "deneb",

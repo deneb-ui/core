@@ -4,7 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build"
+    "build": "next build",
+    "predev": "node ../../../../../../scripts/security-guard.js",
+    "prebuild": "node ../../../../../../scripts/security-guard.js",
+    "prestart": "node ../../../../../../scripts/security-guard.js"
   },
   "dependencies": {
     "next": "15.1.0",

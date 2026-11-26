@@ -12,7 +12,10 @@
     "validate-and-zip": "deneb validate-and-zip .",
     "package:template": "deneb package .",
     "update:deneb": "deneb update",
-    "fonts:install": "deneb fonts install ."
+    "fonts:install": "deneb fonts install .",
+    "predev": "node ../../../scripts/security-guard.js",
+    "prebuild": "node ../../../scripts/security-guard.js",
+    "prestart": "node ../../../scripts/security-guard.js"
   },
   "dependencies": {
     "next": "15.5.23",

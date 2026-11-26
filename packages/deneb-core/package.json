@@ -1,7 +1,7 @@
 {
   "name": "@deneb-ui/core",
   "version": "2.0.131",
-  "description": "Headless style engine for real-time Fivora visual editing — CSS variables, DOM patcher, and preview protocol.",
+  "description": "Headless style engine for real-time Fivora visual editing \u2014 CSS variables, DOM patcher, and preview protocol.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -37,7 +37,10 @@
   "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test src/fonts/__tests__/fonts.test.cjs src/theme/__tests__/theme.test.cjs",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "predev": "node ../../scripts/security-guard.js",
+    "prebuild": "node ../../scripts/security-guard.js",
+    "prestart": "node ../../scripts/security-guard.js"
   },
   "keywords": [
     "deneb",
