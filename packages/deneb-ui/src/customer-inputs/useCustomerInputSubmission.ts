@@ -10,6 +10,7 @@ import {
   uploadCustomerArtwork,
   type ArtworkUploadOptions,
   type CustomerInputDraft,
+  type CustomerInputValidationMessages,
   type CustomerInputsMode,
   type SubmitCustomerInputResult,
 } from './model';
@@ -28,6 +29,7 @@ export interface UseCustomerInputSubmissionOptions {
   apiBaseUrl?: string;
   fetchImpl?: typeof fetch;
   artworkUploadImpl?: ArtworkUploadOptions['uploadImpl'];
+  validationMessages?: CustomerInputValidationMessages;
   onSuccess?: () => void;
   onError?: (message: string, errors?: Record<string, string>) => void;
 }
@@ -38,7 +40,7 @@ export function useCustomerInputSubmission(
   const siteData = useSiteData();
   const preview = isPreviewValidation(siteData);
   const siteInstanceId = readSiteInstanceId(siteData);
-  const resolvedApiBaseUrl = options.apiBaseUrl || readApiBaseUrl(siteData);
+  const resolvedApiBaseUrl = options.apiBaseUrl ?? readApiBaseUrl(siteData);
 
   const lock = useRef(false);
   const [status, setStatus] = useState<CustomerInputSubmissionStatus>('idle');
@@ -123,6 +125,16 @@ export function useCustomerInputSubmission(
           return { ok: false, status: 'preview', message };
         }
 
+        if (!siteInstanceId || siteInstanceId.length > 64 || !resolvedApiBaseUrl?.trim()) {
+          const message = !siteInstanceId || siteInstanceId.length > 64
+            ? 'This form is not connected to a published website.'
+            : 'The website submission address is not available.';
+          setStatus('error');
+          setStatusMessage(message);
+          options.onError?.(message);
+          return { ok: false, status: 'error', message };
+        }
+
         let artworkId = draft.artworkId?.trim() ?? '';
         if (mode !== 'reviews' && artworkFile && !draft.honeypot?.trim()) {
           const uploaded = await uploadCustomerArtwork({
@@ -146,10 +158,10 @@ export function useCustomerInputSubmission(
 
         const result = await submitCustomerInput({
           preview,
-          inFlight: false,
           siteInstanceId,
           baseUrl: resolvedApiBaseUrl,
           mode,
+          validationMessages: options.validationMessages,
           draft: {
             ...draft,
             ...(artworkId ? { artworkId } : {}),

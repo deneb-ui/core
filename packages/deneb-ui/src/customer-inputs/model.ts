@@ -27,7 +27,21 @@ export interface CustomerInputField {
   options?: CustomerInputFieldOption[];
   /** Lower numbers render first. Fields without an order keep their array position. */
   order?: number;
+  /** Additional limits for a template-specific field. Server limits still apply. */
+  validation?: {
+    minLength?: number;
+    maxLength?: number;
+    min?: number;
+    max?: number;
+    pattern?: string;
+    message?: string;
+  };
 }
+
+export type CustomerInputValidationMessages = Partial<Record<
+  'customerName' | 'customerEmail' | 'customerPhone' | 'title' | 'details' |
+  'items' | 'rating' | 'comment', string
+>>;
 
 export type CustomerInputFieldValue = string | number | boolean | string[];
 
@@ -49,11 +63,13 @@ export interface CustomerInputDraft {
 
 export interface CustomerInputSubmissionContext {
   preview: boolean;
-  inFlight: boolean;
+  /** Optional for callers using their own in-flight guard; retained for compatibility. */
+  inFlight?: boolean;
   siteInstanceId?: string | null;
   baseUrl?: string | null;
   mode: CustomerInputsMode;
   draft: CustomerInputDraft;
+  validationMessages?: CustomerInputValidationMessages;
 }
 
 export type CustomerInputSubmissionPlan =
@@ -286,6 +302,9 @@ export function planCustomerInputSubmission(
   }
 
   if (Object.keys(errors).length > 0) {
+    for (const [key, message] of Object.entries(context.validationMessages ?? {})) {
+      if (errors[key] && typeof message === 'string' && message.trim()) errors[key] = message;
+    }
     return { ok: false, blocked: 'validation', errors };
   }
 
@@ -465,10 +484,42 @@ function collectBusinessDetails(
       errors[fieldErrorKey(field.key)] = normalized.invalid;
       continue;
     }
+    if (normalized.value !== undefined) {
+      const customError = validateConfiguredField(field, normalized.value);
+      if (customError) {
+        errors[fieldErrorKey(field.key)] = customError;
+        continue;
+      }
+    }
     if (normalized.value !== undefined) details[field.key] = normalized.value;
   }
 
   return details;
+}
+
+function validateConfiguredField(
+  field: CustomerInputField,
+  value: string | number | boolean,
+): string | null {
+  const rules = field.validation;
+  if (!rules) return null;
+  const message = rules.message?.trim() || `${field.label} is invalid.`;
+  if (typeof value === 'number') {
+    if (rules.min !== undefined && value < rules.min) return message;
+    if (rules.max !== undefined && value > rules.max) return message;
+  }
+  if (typeof value === 'string') {
+    if (rules.minLength !== undefined && value.length < rules.minLength) return message;
+    if (rules.maxLength !== undefined && value.length > rules.maxLength) return message;
+    if (rules.pattern) {
+      try {
+        if (!new RegExp(rules.pattern).test(value)) return message;
+      } catch {
+        return `${field.label} is configured incorrectly.`;
+      }
+    }
+  }
+  return null;
 }
 
 function normalizeFieldValue(

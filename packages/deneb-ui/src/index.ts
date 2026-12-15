@@ -136,6 +136,7 @@ export type {
   CustomerInputFieldType,
   CustomerInputDraft,
   CustomerInputFieldValue,
+  CustomerInputValidationMessages,
   SubmitCustomerInputResult,
   ArtworkUploadOptions,
 } from './customer-inputs/model';
