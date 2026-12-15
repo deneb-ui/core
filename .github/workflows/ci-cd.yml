@@ -108,12 +108,12 @@ jobs:
       - name: Publish to npm Registry
         if: env.CAN_PUBLISH == 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.DENEB_TOKEN || secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.DENEB_NEW_TOKEN || secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
 
           if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "No DENEB_TOKEN / NPM_TOKEN. Removing empty auth so GitHub OIDC trusted publishing can work."
+            echo "No DENEB_NEW_TOKEN / NPM_TOKEN. Removing empty auth so GitHub OIDC trusted publishing can work."
             if [ -f "$HOME/.npmrc" ]; then
               grep -v '_authToken' "$HOME/.npmrc" > "$HOME/.npmrc.noid" || true
               mv "$HOME/.npmrc.noid" "$HOME/.npmrc"
