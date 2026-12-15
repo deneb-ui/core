@@ -323,10 +323,16 @@ function resolvePageFileOnDisk(projectDir, page) {
   return null;
 }
 
-function detectLanguage(sourceFiles) {
+function detectLanguage(sourceFiles, projectDir) {
+  // Tooling scripts and config files do not determine the app's language.
+  // Fall back to all source files for projects without a conventional app tree.
+  const applicationFiles = sourceFiles.filter((file) =>
+    /^(?:src|app|pages|components|lib)\//.test(rel(projectDir, file))
+  );
+  const files = applicationFiles.length ? applicationFiles : sourceFiles;
   let ts = 0;
   let js = 0;
-  for (const file of sourceFiles) {
+  for (const file of files) {
     if (/\.(tsx|ts)$/.test(file)) ts++;
     else if (/\.(jsx|js|mjs|cjs)$/.test(file)) js++;
   }
@@ -439,7 +445,7 @@ function scanProject(projectDir) {
     name: pkg.name || path.basename(projectDir),
     framework,
     frameworkVersion,
-    language: detectLanguage(sourceFilesAbs),
+    language: detectLanguage(sourceFilesAbs, projectDir),
     router,
     packageManager: detectPackageManager(projectDir),
     cssSystems: detectCssSystems(deps, projectDir),
