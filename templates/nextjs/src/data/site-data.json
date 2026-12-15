@@ -282,18 +282,6 @@
   },
   "media": {},
   "seo": null,
-  "siteInstance": {
-    "id": "deneb-portfolio-showcase-instance",
-    "slug": "deneb-portfolio-showcase",
-    "domain": "deneb-showcase.fivora.site",
-    "subdomain": "deneb-showcase",
-    "customDomain": null,
-    "liveUrl": "https://deneb-showcase.fivora.site"
-  },
-  "api": {
-    "baseUrl": "https://api.fivora.site",
-    "catalogUrl": "https://api.fivora.site/site-catalog/deneb-portfolio-showcase/live-data",
-    "contactUrl": "https://api.fivora.site/site-contact",
-    "analyticsUrl": "https://api.fivora.site/site-analytics/page-view"
-  }
+  "siteInstance": null,
+  "api": null
 }

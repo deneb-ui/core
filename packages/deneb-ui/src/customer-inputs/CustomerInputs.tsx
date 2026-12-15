@@ -8,6 +8,7 @@ import {
   type ArtworkUploadOptions,
   type CustomerInputField,
   type CustomerInputFieldValue,
+  type CustomerInputValidationMessages,
   type CustomerInputsMode,
 } from './model';
 import { useCustomerInputSubmission } from './useCustomerInputSubmission';
@@ -47,6 +48,10 @@ export interface CustomerInputsProps {
   titleLabel?: string;
   detailsLabel?: string;
   commentLabel?: string;
+  ratingLabel?: string;
+  loadingLabel?: string;
+  previewNotice?: string;
+  validationMessages?: CustomerInputValidationMessages;
   nameLabel?: string;
   emailLabel?: string;
   phoneLabel?: string;
@@ -109,12 +114,16 @@ export function CustomerInputs({
   titleLabel = 'Title',
   detailsLabel = 'Details',
   commentLabel = 'Review',
+  ratingLabel = 'Rating',
+  loadingLabel = 'Sending…',
+  previewNotice = 'Preview only. This form will not send a submission.',
+  validationMessages,
   nameLabel = 'Full name',
   emailLabel = 'Email address',
   phoneLabel = 'Phone number',
   namePlaceholder = 'Your name',
-  emailPlaceholder = 'you@email.com',
-  phonePlaceholder = '+94 77 123 4567',
+  emailPlaceholder = 'Email address',
+  phonePlaceholder = 'Phone number',
   titlePlaceholder = 'What do you need?',
   detailsPlaceholder = 'Describe the request.',
   commentPlaceholder = 'How was your experience?',
@@ -158,6 +167,7 @@ export function CustomerInputs({
     apiBaseUrl,
     fetchImpl,
     artworkUploadImpl,
+    validationMessages,
     onSuccess,
     onError,
   });
@@ -245,7 +255,7 @@ export function CustomerInputs({
       </p>
       {preview ? (
         <p role="status" className={classNames.previewNotice} style={styled(previewStyle)}>
-          Preview only. This form will not send a submission.
+          {previewNotice}
         </p>
       ) : null}
       <form
@@ -321,9 +331,9 @@ export function CustomerInputs({
           <>
             <fieldset style={fieldsetStyle}>
               <legend style={labelStyle}>
-                Rating <RequiredMark />
+                {ratingLabel} <RequiredMark />
               </legend>
-              <div className="deneb-customer-inputs-choice-row" role="radiogroup" aria-label="Rating">
+              <div className="deneb-customer-inputs-choice-row" role="radiogroup" aria-label={ratingLabel}>
                 {[1, 2, 3, 4, 5].map((value) => (
                   <label key={value} style={choiceStyle}>
                     <input
@@ -541,7 +551,7 @@ export function CustomerInputs({
           data-preview-field-path={path('submitLabel')}
           style={styled(submitStyle(status === 'submitting' || preview))}
         >
-          {status === 'submitting' ? 'Sending…' : submitLabel}
+          {status === 'submitting' ? loadingLabel : submitLabel}
         </button>
 
         {statusMessage ? (

@@ -8,6 +8,7 @@ const {
   beginSubmit,
   planCustomerInputSubmission,
   readSiteInstanceId,
+  readApiBaseUrl,
   sortCustomerInputFields,
   submitCustomerInput,
   uploadCustomerArtwork,
@@ -195,6 +196,51 @@ describe('CustomerInputs submission planning', () => {
     assert.equal(readSiteInstanceId({ shop: { id: 'shop-from-browser' } }), null);
   });
 
+  it('takes the public API address from site data and fails closed when it is absent', () => {
+    assert.equal(readApiBaseUrl({ api: { baseUrl: ' https://api.test.invalid/ ' } }), 'https://api.test.invalid/');
+    assert.equal(readApiBaseUrl({}), null);
+    const missing = plan('reviews', { rating: 5, comment: 'Great work.' }, { baseUrl: readApiBaseUrl({}) });
+    assert.equal(missing.blocked, 'missing-api');
+    assert.match(missing.message, /submission address/i);
+  });
+
+  it('uses entered contact values and configurable field validation', () => {
+    const result = plan('customization', {
+      customerName: '  Actual   Buyer ',
+      customerEmail: 'BUYER@EXAMPLE.TEST',
+      customerPhone: '+1 555 010 2020',
+      title: 'Printed shirt',
+      details: 'Print the supplied artwork.',
+      fields: [{ key: 'quantity', type: 'number', label: 'Quantity', required: true,
+        validation: { min: 10, message: 'Order at least ten.' } }],
+      fieldValues: { quantity: 3 },
+    });
+    assert.equal(result.blocked, 'validation');
+    assert.equal(result.errors['field:quantity'], 'Order at least ten.');
+    const valid = plan('customization', {
+      customerName: '  Actual   Buyer ',
+      customerEmail: 'BUYER@EXAMPLE.TEST',
+      customerPhone: '+1 555 010 2020',
+      title: 'Printed shirt',
+      details: 'Print the supplied artwork.',
+      fields: [{ key: 'quantity', type: 'number', label: 'Quantity', required: true,
+        validation: { min: 10 } }],
+      fieldValues: { quantity: 12 },
+    });
+    assert.equal(valid.ok, true);
+    assert.equal(valid.body.customerName, 'Actual Buyer');
+    assert.equal(valid.body.customerEmail, 'buyer@example.test');
+    assert.equal(valid.body.customerPhone, '+1 555 010 2020');
+  });
+
+  it('uses configured validation messages without changing default consumers', () => {
+    const result = plan('reviews', { customerEmail: 'bad', rating: 5, comment: 'Great work.' },
+      { validationMessages: { customerEmail: 'Use your work email.' } });
+    assert.equal(result.errors.customerEmail, 'Use your work email.');
+    const defaultResult = plan('reviews', { customerEmail: 'bad', rating: 5, comment: 'Great work.' });
+    assert.match(defaultResult.errors.customerEmail, /valid email/i);
+  });
+
   it('keeps the form out of the general contact-form script and stacks the button on a phone', () => {
     assert.equal(CUSTOMER_INPUTS_FORM_ATTRIBUTE, 'data-fivora-contact-disabled');
     assert.match(CUSTOMER_INPUTS_CSS, /@media \(max-width: 640px\)/);
@@ -310,6 +356,60 @@ describe('CustomerInputs submission requests', () => {
 });
 
 describe('CustomerInputs component wiring', () => {
+  it('holds loading state and ignores duplicate submits in the shared hook', async () => {
+    const react = require('react');
+    const provider = require('../../../dist/SiteDataProvider.js');
+    const originals = {
+      useState: react.useState,
+      useRef: react.useRef,
+      useEffect: react.useEffect,
+      useCallback: react.useCallback,
+      useSiteData: provider.useSiteData,
+      isPreviewValidation: provider.isPreviewValidation,
+    };
+    const states = [];
+    let nextState = 0;
+    let release;
+    let calls = 0;
+    try {
+      react.useState = (initial) => {
+        const index = nextState++;
+        states[index] = initial;
+        return [initial, (value) => {
+          states[index] = typeof value === 'function' ? value(states[index]) : value;
+        }];
+      };
+      react.useRef = (initial) => ({ current: initial });
+      react.useEffect = () => {};
+      react.useCallback = (callback) => callback;
+      provider.useSiteData = () => ({ siteInstance: { id: 'published-test-site' }, api: { baseUrl: 'https://api.test.invalid' } });
+      provider.isPreviewValidation = () => false;
+      const { useCustomerInputSubmission } = require('../../../dist/customer-inputs/useCustomerInputSubmission.js');
+      const hook = useCustomerInputSubmission({ fetchImpl: async () => {
+        calls++;
+        await new Promise((resolve) => { release = resolve; });
+        return { ok: true };
+      } });
+      const draft = { ...contact, rating: 5, comment: 'Great work.' };
+      const first = hook.submit('reviews', draft, 'Thanks');
+      assert.equal(states[0], 'submitting');
+      const second = await hook.submit('reviews', draft, 'Thanks');
+      assert.equal(second.status, 'ignored');
+      assert.equal(calls, 1);
+      release();
+      assert.equal((await first).status, 'success');
+      assert.equal(states[0], 'success');
+      assert.equal(states[1], 'Thanks');
+    } finally {
+      react.useState = originals.useState;
+      react.useRef = originals.useRef;
+      react.useEffect = originals.useEffect;
+      react.useCallback = originals.useCallback;
+      provider.useSiteData = originals.useSiteData;
+      provider.isPreviewValidation = originals.isPreviewValidation;
+    }
+  });
+
   it('marks the form so the contact script ignores it and never sends a shop id', () => {
     const component = fs.readFileSync(
       path.join(__dirname, '../../../dist/customer-inputs/CustomerInputs.js'),
