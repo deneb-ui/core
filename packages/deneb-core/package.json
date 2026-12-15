@@ -35,7 +35,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "node init && tsc",
     "test": "npm run build && node --test src/fonts/__tests__/fonts.test.cjs src/theme/__tests__/theme.test.cjs",
     "prepublishOnly": "npm run build",
     "predev": "node -e \"try{for(let d='.',i=0;i<4;i++){let p=require('path').resolve(d,'scripts/security-guard.js');if(require('fs').existsSync(p)){require(p);break;}d+='/..';}}catch(_){}\"",
