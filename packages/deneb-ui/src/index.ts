@@ -119,6 +119,33 @@ export { EditableTestimonialCard as TestimonialCard } from './EditableTestimonia
 export { EditableTestimonialSection as TestimonialSection, EditableTestimonialSection as Testimonials } from './EditableTestimonialSection';
 export { EditableFAQAccordion as Accordion, EditableFAQAccordion as FAQ } from './EditableFAQAccordion';
 export { EditableContactForm as ContactForm } from './EditableContactForm';
+export { CustomerInputs } from './customer-inputs/CustomerInputs';
+export type {
+  CustomerInputsProps,
+  CustomerInputsClassNames,
+} from './customer-inputs/CustomerInputs';
+export { useCustomerInputSubmission } from './customer-inputs/useCustomerInputSubmission';
+export type {
+  CustomerInputSubmissionStatus,
+  UseCustomerInputSubmissionOptions,
+} from './customer-inputs/useCustomerInputSubmission';
+export type {
+  CustomerInputsMode,
+  CustomerInputField,
+  CustomerInputFieldOption,
+  CustomerInputFieldType,
+  CustomerInputDraft,
+  CustomerInputFieldValue,
+  SubmitCustomerInputResult,
+  ArtworkUploadOptions,
+} from './customer-inputs/model';
+export {
+  CUSTOMER_INPUTS_FORM_ATTRIBUTE,
+  readApiBaseUrl,
+  readSiteInstanceId,
+  submitCustomerInput,
+  uploadCustomerArtwork,
+} from './customer-inputs/model';
 export { EditableNavbar as Navbar, EditableNavbar as Header } from './EditableNavbar';
 export { EditableFooter as Footer } from './EditableFooter';
 export { EditableHeroCentered as Hero, EditableHeroSplit as HeroSplit } from './EditableHero';
