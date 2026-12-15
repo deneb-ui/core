@@ -162,6 +162,18 @@ test('scanner detects Next.js App Router, TypeScript, and Tailwind', () => {
   assert.ok(profile.architectureFingerprint);
 });
 
+test('scanner reports mixed only when application source includes JavaScript', () => {
+  const dir = copyFixture();
+  try {
+    assert.equal(scanProject(dir).language, 'typescript');
+    fs.writeFileSync(path.join(dir, 'src', 'components', 'Legacy.jsx'),
+      'export default function Legacy() { return <p>Legacy</p>; }\n');
+    assert.equal(scanProject(dir).language, 'mixed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('field paths are semantic and stable', () => {
   const used = new Set();
   const a = buildFieldPath({ scope: 'home', section: 'hero', field: 'title', used });
