@@ -9,7 +9,7 @@
     "templates/*"
   ],
   "scripts": {
-    "build": "node init && npm run --workspace=@deneb-ui/core build && npm run --workspace=@deneb-ui/ui build && npm run --workspace=@deneb-ui/create-template sync-template && npm run check:packages",
+    "build": "npm run --workspace=@deneb-ui/core build && npm run --workspace=@deneb-ui/ui build && npm run --workspace=@deneb-ui/create-template sync-template && npm run check:packages",
     "check:packages": "node scripts/check-package-consistency.js",
     "check:lockstep": "node scripts/assert-release-lockstep.js",
     "smoke:scaffold": "node scripts/smoke-create-template.js",

@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node init && next dev",
-    "build": "node init && node scripts/merge-platform-contract.js && next build",
+    "dev": "next dev",
+    "build": "node scripts/merge-platform-contract.js && next build",
     "lint": "eslint",
     "lab": "deneb lab .",
     "validate": "node scripts/merge-platform-contract.js && deneb validate .",
